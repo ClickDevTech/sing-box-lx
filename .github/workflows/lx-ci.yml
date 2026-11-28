@@ -82,6 +82,10 @@ jobs:
           go vet -unsafeptr=false \
             -tags "${BASE_TAGS},with_xhttp,with_awg,with_lx_command,with_lxd" \
             ./daemon/ ./experimental/libbox/
+          # mKCP + XICMP (SPEC 167): the unix and windows socket halves.
+          go vet -tags "${BASE_TAGS},with_mkcp" ./transport/v2raymkcp/ ./include/
+          GOOS=windows go vet -tags "${BASE_TAGS},with_mkcp" ./transport/v2raymkcp/
+          GOOS=darwin go vet -tags "${BASE_TAGS},with_mkcp" ./transport/v2raymkcp/
 
       # The darwin half of the daemon (service_darwin.go — the root-owned
       # service copy, status, plist handling — hostinfo/logredirect_darwin.go)
@@ -107,7 +111,7 @@ jobs:
         run: |
           # Only our downstream files — never the whole upstream tree.
           # Generated *.pb.go are excluded (machine output, not hand-edited).
-          files=$(git ls-files '*.go' | grep -E 'v2rayxhttp|_xhttp|_awg|_lx(_test)?\.go|_command_lx|^lxd/|trusttunnel|^protocol/impair/|lx_impair' | grep -v '\.pb\.go' || true)
+          files=$(git ls-files '*.go' | grep -E 'v2rayxhttp|_xhttp|_awg|_lx(_test)?\.go|_command_lx|^lxd/|trusttunnel|^protocol/impair/|lx_impair|v2raymkcp|_mkcp' | grep -v '\.pb\.go' || true)
           echo "checking:"; echo "$files"
           if [ -n "$files" ]; then
             bad=$(gofmt -l $files)
@@ -133,6 +137,12 @@ jobs:
 
       - name: go test (HTTP outbound, race)
         run: go test -race -count=1 ./protocol/http/
+
+      # mKCP + XICMP (SPEC 167): wire layout, the reliability layer under loss,
+      # the close handshake and XICMP framing/filtering. Interop with a real Xray
+      # server is the manual check in the SPEC.
+      - name: go test (mKCP transport, race)
+        run: go test -race -count=1 -tags with_mkcp ./transport/v2raymkcp/
 
       # StartConnectionTest (SPEC 139): the trace holder, the handler, the
       # libbox client and every package that carries a `// lx: SPEC 139` stage

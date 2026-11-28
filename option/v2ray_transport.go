@@ -21,6 +21,9 @@ type _V2RayTransportOptions struct {
 	// lx:begin xhttp
 	XHTTPOptions V2RayXHTTPOptions `json:"-"`
 	// lx:end xhttp
+	// lx:begin mkcp
+	MKCPOptions V2RayMKCPOptions `json:"-"`
+	// lx:end mkcp
 }
 
 type V2RayTransportOptions _V2RayTransportOptions
@@ -42,6 +45,10 @@ func (o V2RayTransportOptions) MarshalJSON() ([]byte, error) {
 	case C.V2RayTransportTypeXHTTP:
 		v = o.XHTTPOptions
 	// lx:end xhttp
+	// lx:begin mkcp
+	case C.V2RayTransportTypeMKCP:
+		v = o.MKCPOptions
+	// lx:end mkcp
 	case "":
 		return nil, E.New("missing transport type")
 	default:
@@ -71,6 +78,10 @@ func (o *V2RayTransportOptions) UnmarshalJSON(bytes []byte) error {
 	case C.V2RayTransportTypeXHTTP:
 		v = &o.XHTTPOptions
 	// lx:end xhttp
+	// lx:begin mkcp
+	case C.V2RayTransportTypeMKCP:
+		v = &o.MKCPOptions
+	// lx:end mkcp
 	default:
 		return E.New("unknown transport type: " + o.Type)
 	}
@@ -92,6 +103,9 @@ func (o V2RayTransportOptions) DescribeSchema(builder schema.Builder) (*schema.N
 			// lx:begin xhttp
 			{Value: C.V2RayTransportTypeXHTTP, StructType: reflect.TypeFor[V2RayXHTTPOptions]()},
 			// lx:end xhttp
+			// lx:begin mkcp
+			{Value: C.V2RayTransportTypeMKCP, StructType: reflect.TypeFor[V2RayMKCPOptions]()},
+			// lx:end mkcp
 		}, nil)
 	})
 }

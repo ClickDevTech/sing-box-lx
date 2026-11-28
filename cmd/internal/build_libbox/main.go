@@ -80,6 +80,11 @@ func init() {
 	// rejects any wireguard-with-AWG or xhttp config at runtime ("support not built").
 	sharedTags = append(sharedTags, "with_xhttp", "with_awg")
 	// lx:end awg,xhttp
+	// lx:begin mkcp
+	// SPEC 167 — mKCP transport with XICMP. Android uses unprivileged ping sockets
+	// (xicmp.dgram) protected through the platform interface like any outbound socket.
+	sharedTags = append(sharedTags, "with_mkcp")
+	// lx:end mkcp
 	// lx:begin lx_command
 	// SPEC 014 — bake the libbox command-protocol extensions (URLTestOutbound, GetRules)
 	// into the AAR. Without the tag the generated RPCs are still registered but the
